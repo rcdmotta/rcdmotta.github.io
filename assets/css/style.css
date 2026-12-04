@@ -278,7 +278,21 @@ a { color: var(--accent); }
    on that page's banner, directly in the HTML (nothing to change here):
    <section class="banner" style="background-image: url('assets/images/other.jpg')"> */
 
-.banner .container { width: 100%; }
+.banner .container {
+  position: relative;             /* the title stays above the shade below */
+  width: 100%;
+}
+
+/* The white title stays readable on any photo, the same way on every banner: a light shade
+   behind it, darkest in the middle of the banner and fading out towards the edges, and a soft
+   shadow around the letters (see .banner-title below). For a lighter or darker shade, change
+   .38 below (0 = no shade, .5 = darker). */
+.banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 42% 75% at 50% 50%, rgba(0, 0, 0, .38), rgba(0, 0, 0, 0));
+}
 
 .banner-title {
   margin: 0;
@@ -291,6 +305,11 @@ a { color: var(--accent); }
   margin: 0;
   font-size: 18.6667px;           /* 14pt */
   line-height: 1.164;
+}
+
+.banner-title,
+.banner .banner-subtitle {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 0 12px rgba(0, 0, 0, .35);
 }
 
 /* ---------- Sections, columns and text blocks ---------- */
@@ -481,6 +500,10 @@ h3 {
     opacity: 0.5;
     transition: opacity 0.5s;
   }
+
+  /* on a phone the banner is about 20% higher than on a computer (3.8 times as wide as high
+     instead of 4.6), so the photos are a little more zoomed in and cut at the sides */
+  .banner { aspect-ratio: 3.8; }
 
   /* the banner is low on a phone: a smaller title, and no extra space around it */
   .banner-title {

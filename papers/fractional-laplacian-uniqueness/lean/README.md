@@ -1,59 +1,42 @@
 # Lean formalization
 
 Lean 4 formalization of R. Motta, *Uniqueness and non-uniqueness pairs for the fractional Laplacian*
-([arXiv:2604.12997v2](https://arxiv.org/abs/2604.12997v2)), presented on the
-[companion page](https://rcdmotta.github.io/papers/fractional-laplacian-uniqueness/).
-Toolchain `leanprover/lean4:v4.36.0`, Mathlib `v4.36.0`.
+([arXiv:2604.12997](https://arxiv.org/abs/2604.12997v2) ·
+[companion page](https://rcdmotta.github.io/papers/fractional-laplacian-uniqueness/)).
+Lean 4.36.0 and Mathlib 4.36.0, pinned in `lean-toolchain` and `lake-manifest.json`.
 
-Only the source is kept here. Mathlib and the compiled files (the folder `.lake`, several GB) are
-downloaded and created by Lake on your computer. The versions are pinned: `lean-toolchain` fixes the
-version of Lean, and `lake-manifest.json` the exact commit of Mathlib and of the other libraries it
-needs, so everyone compiles against the same code.
+## Build
 
-## Getting the code
+With [Lean](https://lean-lang.org/install/) and git installed, this downloads only this folder and compiles it:
 
-Install Lean with its version manager `elan` (see <https://lean-lang.org/install/>):
-
-```
-curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
-```
-
-Then download this folder alone (the rest of the website is not needed):
-
-```
-git clone --depth 1 --filter=blob:none --sparse https://github.com/rcdmotta/rcdmotta.github.io.git
-cd rcdmotta.github.io
-git sparse-checkout set papers/fractional-laplacian-uniqueness/lean
+```sh
+git clone --depth 1 --filter=blob:none --no-checkout https://github.com/rcdmotta/rcdmotta.github.io.git flup-lean
+cd flup-lean
+git sparse-checkout set --no-cone /papers/fractional-laplacian-uniqueness/lean/
+git checkout
 cd papers/fractional-laplacian-uniqueness/lean
+lake exe cache get && lake build    # the first run downloads Mathlib, several GB
 ```
 
-## Checking the proofs
+No `sorry`; the only axioms are `propext`, `Classical.choice` and `Quot.sound`. Cited results enter
+as explicit hypotheses, never as axioms: `GevreyBumps` (§4.1), `DeBranges.Toolbox` (§5.3) and
+`CSExtension` (§2.2). To list every declaration with its axioms:
 
-From this folder (the first run downloads several GB and takes a while):
-
+```sh
+mkdir -p verification && lake env lean scripts/ExtractDecls.lean    # writes verification/decls.json
 ```
-lake exe cache get                          # Mathlib's compiled files
-lake build                                  # compiles the library
-mkdir -p verification
-lake env lean scripts/ExtractDecls.lean     # writes verification/decls.json
-```
-
-`verification/decls.json` lists every declaration of the library with its statement, its
-dependencies and its axioms, as `#print axioms` reports them. Every proof is complete: the source
-contains no `sorry`, and the only axioms are `propext`, `Classical.choice` and `Quot.sound`, the
-standard axioms of Lean and Mathlib. Published results that are not proved here enter as explicit
-hypotheses, never as axioms: `GevreyBumps` (compactly supported Gevrey functions, §4.1),
-`DeBranges.Toolbox` (the cited results of §5.3) and `CSExtension` (the Caffarelli–Silvestre
-extension, (2.3)).
 
 ## Source digest
 
-The companion page names this source by a digest: the SHA-256 of the files
-`FractionalLaplacianUP/**/*.lean`, `FractionalLaplacianUP.lean`, `lakefile.toml`, `lean-toolchain`
-and `lake-manifest.json`, taken in this order (the `.lean` files of the folder sorted by path), each
-contributing its path relative to this folder followed by its contents. The page shows its first
-12 hexadecimal digits. To recompute it, from this folder:
+The digest shown on the companion page is computed from this folder by
 
-```
-python3 -c "import hashlib,pathlib as p;h=hashlib.sha256();fs=sorted(p.Path('FractionalLaplacianUP').rglob('*.lean'))+[p.Path(n) for n in ('FractionalLaplacianUP.lean','lakefile.toml','lean-toolchain','lake-manifest.json')];[(h.update(str(f).encode()),h.update(f.read_bytes())) for f in fs];print(h.hexdigest()[:12])"
+```sh
+python3 - <<'EOF'
+import hashlib, pathlib as p
+fs = sorted(p.Path('FractionalLaplacianUP').rglob('*.lean')) + [p.Path(n) for n in
+     ('FractionalLaplacianUP.lean', 'lakefile.toml', 'lean-toolchain', 'lake-manifest.json')]
+h = hashlib.sha256()
+for f in fs: h.update(str(f).encode()); h.update(f.read_bytes())
+print(h.hexdigest()[:12])
+EOF
 ```

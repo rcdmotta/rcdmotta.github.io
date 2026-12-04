@@ -25,6 +25,12 @@
   var ID_START = new RegExp('^[' + ID0 + ']');
 
   function words(s) { var o = {}; s.split(/\s+/).forEach(function (w) { if (w) o[w] = 1; }); return o; }
+  // The zoom of the page (the website's stylesheet shows it at 110% on computers): pointer positions and
+  // getBoundingClientRect() are in zoomed pixels, scroll positions and widths in the page's own pixels.
+  function pageZoom() {
+    var de = document.documentElement;
+    return de.offsetWidth ? de.getBoundingClientRect().width / de.offsetWidth : 1;
+  }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
@@ -401,9 +407,9 @@
   function zoomAt(z, cx, cy) {
     var s1 = el.sizer.getBoundingClientRect(), u = (cx - s1.left) / st.zoom, v = (cy - s1.top) / st.zoom;
     setZoom(z, true);
-    var s2 = el.sizer.getBoundingClientRect();
-    el.vp.scrollLeft += s2.left + u * st.zoom - cx;
-    el.vp.scrollTop += s2.top + v * st.zoom - cy;
+    var s2 = el.sizer.getBoundingClientRect(), pz = pageZoom();
+    el.vp.scrollLeft += (s2.left + u * st.zoom - cx) / pz;
+    el.vp.scrollTop += (s2.top + v * st.zoom - cy) / pz;
   }
 
   function zoomCenter(f) {
@@ -712,7 +718,7 @@
         return;
       }
       if (e.button !== 0 || e.target.closest('.lk-box,.lk-tools')) return;
-      drag = { x: e.clientX, y: e.clientY, l: el.vp.scrollLeft, t: el.vp.scrollTop };
+      drag = { x: e.clientX, y: e.clientY, l: el.vp.scrollLeft, t: el.vp.scrollTop, z: pageZoom() };
       el.vp.setPointerCapture(e.pointerId);
       el.vp.classList.add('dragging');
     });
@@ -728,8 +734,8 @@
         return;
       }
       if (!drag) return;
-      el.vp.scrollLeft = drag.l - (e.clientX - drag.x);
-      el.vp.scrollTop = drag.t - (e.clientY - drag.y);
+      el.vp.scrollLeft = drag.l - (e.clientX - drag.x) / drag.z;
+      el.vp.scrollTop = drag.t - (e.clientY - drag.y) / drag.z;
     });
     function end(e) {
       if (e.pointerType === 'touch') { delete touches[e.pointerId]; if (Object.keys(touches).length < 2) pinch = null; return; }
@@ -754,11 +760,11 @@
     split.addEventListener('pointerdown', function (e) { sdrag = true; split.setPointerCapture(e.pointerId); split.classList.add('on'); });
     split.addEventListener('pointermove', function (e) {
       if (!sdrag) return;
-      setPanel(el.main.getBoundingClientRect().right - e.clientX);
+      setPanel((el.main.getBoundingClientRect().right - e.clientX) / pageZoom());
     });
     split.addEventListener('pointerup', function () { sdrag = false; split.classList.remove('on'); });
     split.addEventListener('keydown', function (e) {
-      var w = el.panel.getBoundingClientRect().width;
+      var w = el.panel.getBoundingClientRect().width / pageZoom();
       if (e.key === 'ArrowLeft') { setPanel(w + 24); e.preventDefault(); }
       if (e.key === 'ArrowRight') { setPanel(w - 24); e.preventDefault(); }
     });

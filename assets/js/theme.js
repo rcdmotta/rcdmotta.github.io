@@ -1,4 +1,4 @@
-// Light and dark mode, and the zoom on phones.
+// Light and dark mode, and the zoom on phones (the size on computers is set in assets/css/style.css).
 // By default the site follows the visitor's device: the colours in style.css switch to
 // the dark ones when the device is in dark mode. The moon/sun button in the top bar picks
 // the other mode; the browser remembers that choice until the visitor switches back to
@@ -6,16 +6,19 @@
 // Each page loads this file at the top of <head> (without "defer"), after its viewport tag,
 // so a remembered choice and the phone zoom are applied before the page is drawn.
 
-// Phones: show every page at 70%, as if the visitor had zoomed out, so that the text is not
-// too large on a small screen. Only devices whose shorter side is below 600 CSS pixels count
-// as phones; tablets and computers keep the normal size (computers ignore the viewport tag).
+// Phones: pages are shown at 100%, the normal size on a phone, except the paper pages (the
+// pages under papers/), which are shown at 95% so that a little more of each formula fits on
+// the screen. 1 = 100%, 0.95 = 95%. Only devices whose shorter side is below 600 CSS pixels
+// count as phones; tablets keep 100%, and computers ignore the viewport tag.
 // The visitor can still zoom in and out with two fingers.
 (function () {
-  var PHONE_ZOOM = 0.7;
+  var PHONE_ZOOM = 1;
+  var PAPER_PHONE_ZOOM = 0.95;
   var shortSide = Math.min(window.screen.width || 0, window.screen.height || 0);
   if (!shortSide || shortSide >= 600) return;
+  var zoom = /\/papers\//.test(window.location.pathname) ? PAPER_PHONE_ZOOM : PHONE_ZOOM;
   var viewport = document.querySelector('meta[name="viewport"]');
-  if (viewport) viewport.setAttribute('content', 'width=device-width, initial-scale=' + PHONE_ZOOM);
+  if (viewport) viewport.setAttribute('content', 'width=device-width, initial-scale=' + zoom);
 })();
 
 (function () {

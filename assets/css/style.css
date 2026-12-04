@@ -143,6 +143,22 @@
   }
 }
 
+/* ---------- Size on computers ---------- */
+
+/* Computers (mouse or trackpad) show every page at 110%, as if the visitor had zoomed in once
+   with Ctrl/Cmd and +. Phones and tablets keep their normal size (the zoom on phones is set in
+   assets/js/theme.js). To change the size on computers, change 1.1 below: 1 = 100%, 1.2 = 120%.
+   A length based on the size of the window (vh, vw) is zoomed too, so a box that must fit the
+   window divides it by --page-zoom, as in calc(100vh / var(--page-zoom) - 56px). */
+:root { --page-zoom: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --page-zoom: 1.1;
+    zoom: var(--page-zoom);
+  }
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
@@ -498,7 +514,7 @@ h3 {
 }
 
 @media (max-width: 479px) {
-  .site-title { max-width: calc(100vw - 88px); }   /* leaves room for the mode button */
+  .site-title { max-width: calc(100vw / var(--page-zoom) - 88px); }   /* leaves room for the mode button */
 
   .col { padding: 24px 3.75%; }
   .col-4 { flex-basis: 100%; max-width: 100%; }

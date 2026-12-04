@@ -390,7 +390,9 @@ kbd {
   font-size: .72em;
 }
 
-/* ------------------------------------------------------------------------------------------------ frame: paper bar, index, views */
+/* ------------------------------------------------------------------------------------------------ frame: paper bar, index, views
+   A box that must fit the height of the window uses 100vh / var(--page-zoom, 1): on computers the website's stylesheet
+   zooms the page (--page-zoom), and the zoom enlarges 100vh too. */
 .paperbar {
   position: sticky;
   top: var(--bar-height);
@@ -473,7 +475,7 @@ kbd {
   position: sticky;
   top: calc(var(--bar-height) + var(--tabs-h));
   align-self: start;
-  max-height: calc(100vh - var(--bar-height) - var(--tabs-h));
+  max-height: calc(100vh / var(--page-zoom, 1) - var(--bar-height) - var(--tabs-h));
   overflow-y: auto;
   padding: 30px 4px 30px 0;
   font: 13.5px/1.45 var(--sans);
@@ -2136,7 +2138,7 @@ main#main {
 .tree-panel {
   position: sticky;
   top: calc(var(--bar-height) + var(--tabs-h) + 18px);
-  max-height: calc(100vh - var(--bar-height) - var(--tabs-h) - 36px);
+  max-height: calc(100vh / var(--page-zoom, 1) - var(--bar-height) - var(--tabs-h) - 36px);
   overflow-y: auto;
   padding: 18px 20px;
   border: 1px solid var(--line);
@@ -2248,7 +2250,7 @@ main#main {
 .deck-frame {
   position: relative;
   margin: 14px 0;
-  height: min(calc(100vh - var(--bar-height) - var(--tabs-h) - 32px), 820px);
+  height: min(calc(100vh / var(--page-zoom, 1) - var(--bar-height) - var(--tabs-h) - 32px), 820px);
   min-height: 300px;
   border: 1px solid var(--line);
   background: #000;
@@ -2273,6 +2275,9 @@ body[data-view="talk"] .paperbar {
   width: 100%;
   height: 100%;
   border: 0;
+  /* the slides fit their frame by themselves, so the zoom of the page (computers) is undone here: with it, Safari
+     lays the slides out wider than the frame and cuts off their right edge */
+  zoom: calc(1 / var(--page-zoom, 1));
 }
 
 .controls {
@@ -2492,7 +2497,7 @@ body[data-view="talk"] .paperbar {
 
 .lk-frame {
   position: relative;
-  height: calc(100vh - var(--bar-height) - var(--tabs-h) - 92px);
+  height: calc(100vh / var(--page-zoom, 1) - var(--bar-height) - var(--tabs-h) - 92px);
   min-height: 460px;
   border: 1px solid var(--line2);
   border-radius: 14px;
@@ -2952,7 +2957,7 @@ body[data-view="talk"] .paperbar {
 .lk-panel {
   position: sticky;
   top: calc(var(--bar-height) + var(--tabs-h) + 12px);
-  max-height: calc(100vh - var(--bar-height) - var(--tabs-h) - 24px);
+  max-height: calc(100vh / var(--page-zoom, 1) - var(--bar-height) - var(--tabs-h) - 24px);
   overflow-y: auto;
   box-sizing: border-box;
   padding: 18px 20px;
@@ -3309,7 +3314,7 @@ body[data-view="ideas"] .toc {
   bottom: 0;
   z-index: 30;
   width: min(300px, 86vw);
-  max-height: none;
+  max-height: calc(100% - var(--bar-height) - var(--tabs-h));   /* stays under the Contents button; scrolls on a short screen */
   padding: 18px 16px;
   background: var(--bg);
   box-shadow: 6px 0 24px rgba(0, 0, 0, .18);
@@ -3332,7 +3337,9 @@ body[data-view="ideas"] .paperbar-in {
   max-width: none;
 }
 
-/* ------------------------------------------------------------------------------------------------ narrow screens */
+/* ------------------------------------------------------------------------------------------------ narrow screens
+   On narrow screens, and on every phone (a touch screen at most 600px high counts as a phone held sideways), the
+   contents are folded behind the Contents button and open over the page when it is pressed. */
 @media (max-width: 1100px) {
   .lean-main {
     grid-template-columns: minmax(0, 1fr);
@@ -3362,7 +3369,7 @@ body[data-view="ideas"] .paperbar-in {
   }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1000px), (pointer: coarse) and (max-height: 600px) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
@@ -3376,7 +3383,7 @@ body[data-view="ideas"] .paperbar-in {
     bottom: 0;
     z-index: 30;
     width: min(300px, 86vw);
-    max-height: none;
+    max-height: calc(100% - var(--bar-height) - var(--tabs-h));   /* stays under the Contents button; scrolls on a short screen */
     padding: 18px 16px;
     background: var(--bg);
     box-shadow: 6px 0 24px rgba(0, 0, 0, .18);

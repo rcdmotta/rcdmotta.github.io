@@ -17,6 +17,12 @@
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  // The zoom of the page (the website's stylesheet shows it at 110% on computers): getBoundingClientRect() measures
+  // zoomed pixels, while clientWidth, offsetWidth, scroll positions and SVG coordinates are in the page's own pixels.
+  function pageZoom() {
+    var de = document.documentElement;
+    return de.offsetWidth ? de.getBoundingClientRect().width / de.offsetWidth : 1;
+  }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
@@ -48,6 +54,7 @@
   // with its equation number after it instead of over it.
   function fitMath(root) {
     if (!root || root.offsetParent === null) return;
+    var z = pageZoom();
     $$('.katex-display', root).forEach(function (k) {
       if (k.offsetParent === null) return;
       var kx = k.querySelector('.katex'), html = k.querySelector('.katex-html');
@@ -57,8 +64,8 @@
       var avail = k.clientWidth;
       if (!avail) return;
       var base = 0, tag = html.querySelector('.tag');
-      $$('.base', html).forEach(function (b) { base = Math.max(base, b.getBoundingClientRect().width); });
-      var need = base + 2 * (tag ? tag.getBoundingClientRect().width : 0) + 6;
+      $$('.base', html).forEach(function (b) { base = Math.max(base, b.getBoundingClientRect().width / z); });
+      var need = base + 2 * (tag ? tag.getBoundingClientRect().width / z : 0) + 6;
       if (need <= avail) return;
       var scale = Math.max(0.55, avail / need);
       kx.style.fontSize = (1.21 * scale).toFixed(3) + 'em';
@@ -68,7 +75,7 @@
       if (k.closest('.katex-display')) return;
       k.classList.remove('wrap-ok');
       var host = k.parentNode.closest('p, li, div, td, aside, section');
-      if (host && k.getBoundingClientRect().width > host.clientWidth) k.classList.add('wrap-ok');
+      if (host && k.getBoundingClientRect().width / z > host.clientWidth) k.classList.add('wrap-ok');
     });
   }
   var fitTimer = null;
@@ -163,9 +170,14 @@
       a.classList.toggle('on', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    document.body.classList.remove('toc-open');
-    $('.toc-toggle').setAttribute('aria-expanded', 'false');
+    setToc(false);
     if (!first && !S.pendingAnchor) window.scrollTo(0, 0);
+  }
+
+  // the contents on narrow screens, on phones and on the maps: folded behind the Contents button until it is pressed
+  function setToc(open) {
+    document.body.classList.toggle('toc-open', open);
+    $('.toc-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
   }
 
   function barBottom() {
@@ -520,13 +532,14 @@
   function drawEdges() {
     if (S.view !== 'ideas' || !S.tree) return;
     var v = $('#v-ideas'), frame = $('.tree-frame', v), svg = $('.tree-edges', v), fr = frame.getBoundingClientRect(), out = [];
+    var z = pageZoom();
     svg.setAttribute('width', frame.scrollWidth);
     svg.setAttribute('height', frame.scrollHeight);
     function box(id) {
       var n = $('.tnode[data-node="' + id + '"]', frame);
       if (!n) return null;
       var r = n.getBoundingClientRect();
-      return { x: r.left - fr.left + frame.scrollLeft, y: r.top - fr.top, w: r.width, h: r.height };
+      return { x: (r.left - fr.left) / z + frame.scrollLeft, y: (r.top - fr.top) / z, w: r.width / z, h: r.height / z };
     }
     D.ideas[S.tree].nodes.forEach(function (n) {
       (n.parents || []).forEach(function (p) {
@@ -638,6 +651,8 @@
   // ------------------------------------------------------------------------------------------------ events
 
   document.addEventListener('click', function (e) {
+    // the open contents fold again when the visitor clicks anywhere else
+    if (document.body.classList.contains('toc-open') && !e.target.closest('.toc, .toc-toggle')) setToc(false);
     var t = e.target.closest('a, button');
     if (!t) return;
     if (t.matches('a[data-back]')) {
@@ -666,9 +681,7 @@
     if (t.matches('.tnode, .tn-ref')) { selectNode(t.getAttribute('data-node')); return; }
     if (t.matches('[data-palette]')) { openPalette(); return; }
     if (t.matches('.toc-toggle')) {
-      var open = !document.body.classList.contains('toc-open');
-      document.body.classList.toggle('toc-open', open);
-      t.setAttribute('aria-expanded', open ? 'true' : 'false');
+      setToc(!document.body.classList.contains('toc-open'));
       return;
     }
     if (t.matches('button.jump')) { var n = Number(t.getAttribute('data-n')); jumpSlide(n); history.replaceState(null, '', '#/talk/' + n); return; }
@@ -729,6 +742,7 @@
     var typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || '')) || e.target.isContentEditable;
     if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); openPalette(); return; }
     if (e.key === 'Escape') {
+      if (document.body.classList.contains('toc-open')) { setToc(false); return; }
       var open = $$('.x-box');
       if (open.length && !typing) { var last = open[open.length - 1]; if (last._btn) { toggleX(last._btn); last._btn && last._btn.focus && last._btn.focus(); } else last.remove(); }
       return;

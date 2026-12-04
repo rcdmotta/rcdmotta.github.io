@@ -7,7 +7,7 @@ Lean 4.36.0 and Mathlib 4.36.0, pinned in `lean-toolchain` and `lake-manifest.js
 
 ## Build
 
-With [Lean](https://lean-lang.org/install/) and git installed, this downloads only this folder and compiles it:
+With [Lean](https://lean-lang.org/install/) and [git](https://git-scm.com/downloads) installed, this downloads only this folder and compiles it:
 
 ```sh
 git clone --depth 1 --filter=blob:none --no-checkout https://github.com/rcdmotta/rcdmotta.github.io.git flup-lean

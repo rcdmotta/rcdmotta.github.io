@@ -3,9 +3,10 @@
    Recreates the look of the original Google Site (theme "Impression").
 
    Colours: change them in the first :root block below. Each colour is set twice:
-   --light-... for the normal version and --dark-... for the dark version. The dark
-   colours are used when the visitor's device is in dark mode, or when the visitor
-   picks dark mode with the moon/sun button in the top bar (see assets/js/theme.js).
+   --light-... for the normal version and --dark-... for the dark version. Every
+   visitor starts with the light colours, whatever mode their device uses; the dark
+   colours are used once the visitor picks dark mode with the moon/sun button in the
+   top bar (see assets/js/theme.js).
      bg       background of the page, the top bar and the phone menu
      text     body text
      nav      site title, menu text, the highlighted menu item and the mode button
@@ -104,22 +105,7 @@
   --icon-filter: none;
 }
 
-/* Dark when the device is in dark mode, unless the visitor picked light with the button... */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: var(--dark-bg);
-    --text: var(--dark-text);
-    --nav: var(--dark-nav);
-    --contact: var(--dark-contact);
-    --accent: var(--dark-accent);
-    --show-in-light: none;
-    --show-in-dark: block;
-    --icon-filter: invert(1);
-  }
-}
-
-/* ...and whenever the visitor picked dark with the button */
+/* Dark, once the visitor picked it with the button (the mode of the device does not matter) */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg: var(--dark-bg);
@@ -267,12 +253,19 @@ a { color: var(--accent); }
 
 /* ---------- Banner (page title over a photo) ---------- */
 
+/* The banner starts below the fixed top bar, so no part of the photo hides behind the bar.
+   It keeps the same shape on every screen, 4.6 times as wide as it is high, up to 284px high:
+   a phone shows the same part of the photo as a computer, only smaller. The photo is aligned
+   to its top left corner, so its top is never cut. */
 .banner {
   position: relative;
   display: flex;
   align-items: center;
-  height: 340px;
-  padding: 112px 0 56px;          /* the top 56px sit under the fixed top bar */
+  width: 100%;                    /* always the full width, also when max-height stops the growth */
+  margin-top: var(--bar-height);
+  aspect-ratio: 4.6;
+  max-height: 284px;
+  padding: 12px 0;
   background-image: url("../images/banner.jpg");   /* default photo */
   background-position: left top;
   background-repeat: no-repeat;
@@ -489,9 +482,18 @@ h3 {
     transition: opacity 0.5s;
   }
 
+  /* the banner is low on a phone: a smaller title, and no extra space around it */
   .banner-title {
-    font-size: 36px;
-    line-height: 57.6px;
+    font-size: 30px;
+    line-height: 1.25;
+  }
+
+  .banner .banner-subtitle { font-size: 15px; }
+
+  .banner .col,
+  .banner .box {
+    padding-top: 0;
+    padding-bottom: 0;
   }
 
   .section,

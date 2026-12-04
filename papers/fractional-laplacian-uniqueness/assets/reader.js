@@ -11,7 +11,7 @@
   try { MACROS = JSON.parse(document.getElementById('katex-macros').textContent); } catch (e) { MACROS = {}; }
   window.FLUP_CFG = CFG;
   var D = null, waiting = [], loading = false;
-  var S = { view: null, back: null, pendingAnchor: null, tree: null, node: null, td: 'ideas' };
+  var S = { view: null, back: null, pendingAnchor: null, tree: null, node: null };
   var FAMILY = { uniqueness: 'Uniqueness', 'non-uniqueness': 'Non-uniqueness', application: 'Application',
     preliminary: 'Preliminaries', term: 'Term' };
 
@@ -255,17 +255,17 @@
     var r = D.results[id];
     return r ? '<a class="x-item" href="#/r/' + id + '" data-x="item:' + id + '">' + esc(r.num) + '</a>' : esc(id);
   }
+  // a step of a proof: its ideas, then the paper's text, then the extended details (the argument in full, for a
+  // reader who is not a specialist)
   function stepHtml(r, s) {
     var mv = D.mv[s.mv] || {};
     var ideas = (mv.ideas || []).map(function (x) { return '<li>' + x + '</li>'; }).join('');
-    var more = (mv.intro || '') + (mv.statement || '') + (mv.sketch || '');
     var tree = r.tree;
     return '<li class="pstep' + (mv.kind === 'cited' ? ' cited' : '') + '" id="step-' + s.module + '">' +
       '<div class="pstep-h"><span class="chip">' + esc(s.chip) + '</span><h3 class="pstep-t">' + mv.title + '</h3>' +
       (mv.ref ? '<span class="pstep-ref">' + esc(mv.ref) + '</span>' : '') + '</div>' +
       (ideas ? '<ul class="pstep-ideas">' + ideas + '</ul>' : '') +
       '<div class="pstep-more">' +
-      (more ? '<details><summary>More detail</summary><div class="dbody">' + more + '</div></details>' : '') +
       (mv.std ? '<details class="paper"><summary>The paper\'s text</summary><div class="dbody">' + mv.std + '</div></details>' : '') +
       (mv.study ? '<details class="study"><summary>Extended details</summary><div class="dbody">' + mv.study + '</div></details>' : '') +
       '</div><p class="pstep-maps"><a href="#/ideas/' + tree + '/' + s.module + '" data-back>Ideas Map</a>' +
@@ -275,8 +275,8 @@
     if (r.steps && r.steps.length) {
       var apps = (r.apps || []).map(resLink).join(', ');
       return '<section class="r-sec r-proof" id="r-proof"><h2 class="r-h">The proof, step by step</h2>' +
-        '<p class="r-hint">Each step shows its idea first. Open <em>More detail</em>, <em>The paper\'s text</em> or ' +
-        '<em>Extended details</em> where you want to go further.</p><ol class="psteps">' +
+        '<p class="r-hint">Each step shows its idea first. Open <em>The paper\'s text</em> to read the step as the paper ' +
+        'writes it, and <em>Extended details</em> for the full argument.</p><ol class="psteps">' +
         r.steps.map(function (s) { return stepHtml(r, s); }).join('') + '</ol>' +
         (apps ? '<aside class="appcall"><p class="app-k">Applications</p><p>' + apps + '</p></aside>' : '') + '</section>';
     }
@@ -408,6 +408,7 @@
     if (input.value !== q) input.value = q;
     drawFind(q);
     showView('find');
+    renderMath($('.refs', v));  // the formulas in the titles of the references
     if (!q) input.focus();
   }
   function drawFind(q) {
@@ -553,13 +554,11 @@
       }).join('');
     }
     var above = T.nodes.filter(function (x) { return (n.parents || []).indexOf(x.id) >= 0; });
-    var body = S.td === 'sum' ? (mv.statement || '') + (mv.sketch || '')
-      : '<ul class="tp-ideas">' + (mv.ideas || []).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+    // the map shows only the ideas of the step; the full argument is in the text
+    var body = '<ul class="tp-ideas">' + (mv.ideas || []).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
     var panel = $('#v-ideas .tree-panel');
     panel.innerHTML = '<p class="tp-chips"><span class="chip">' + esc(n.chip) + '</span></p><h2 class="tp-title">' + n.label + '</h2>' +
       (n.sub ? '<p class="tp-sub">' + n.sub + '</p>' : '') +
-      '<div class="segs tp-switch" role="radiogroup" aria-label="Detail"><button type="button" role="radio" class="seg" data-td="ideas" aria-checked="' +
-      (S.td !== 'sum') + '">Ideas</button><button type="button" role="radio" class="seg" data-td="sum" aria-checked="' + (S.td === 'sum') + '">Summary</button></div>' +
       '<div class="tp-body">' + body + '</div>' +
       (above.length ? '<div class="tp-rel"><span class="tp-k">Used in</span>' + links(above) + '</div>' : '') +
       (below.length ? '<div class="tp-rel"><span class="tp-k">Rests on</span>' + links(below) + '</div>' : '') +
@@ -665,7 +664,6 @@
       S.node = null; drawTree(t.getAttribute('data-tree')); var T = D.ideas[S.tree];
       selectNode(T.nodes.some(function (n) { return n.id === 'root'; }) ? 'root' : T.nodes[0].id); return; }
     if (t.matches('.tnode, .tn-ref')) { selectNode(t.getAttribute('data-node')); return; }
-    if (t.matches('.tp-switch .seg')) { S.td = t.getAttribute('data-td'); selectNode(S.node, true); return; }
     if (t.matches('[data-palette]')) { openPalette(); return; }
     if (t.matches('.toc-toggle')) {
       var open = !document.body.classList.contains('toc-open');

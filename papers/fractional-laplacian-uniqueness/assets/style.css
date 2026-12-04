@@ -553,6 +553,23 @@ main#main {
   margin: 0 0 22px;
   font: 400 clamp(26px, 3.2vw, 36px)/1.2 var(--serif);
   color: var(--accent);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* The title breaks as in the paper: "Uniqueness and non-uniqueness pairs / for the fractional Laplacian". Each part
+   (.tl) starts a new line; on a phone the first part takes two lines of similar length. "non-uniqueness" (.nb) is never
+   cut at its hyphen. The line above the title (arXiv number and author) is centered with it. */
+.hero-title .tl {
+  display: block;
+}
+
+.hero-title .nb {
+  white-space: nowrap;
+}
+
+.hero > .kicker {
+  text-align: center;
 }
 
 .hero-q {
@@ -3225,8 +3242,8 @@ body[data-view="talk"] .paperbar {
   hyphenate-limit-chars: 6 3 3;
 }
 
-/* titles and the labels of the boxes of the maps are justified too, without hyphenation */
-.hero-title,
+/* the labels of the boxes of the maps are justified too, without hyphenation (the title of the opening is centered,
+   as in the paper: see .hero-title) */
 .tn-label,
 .tn-sub,
 .lk-bl,

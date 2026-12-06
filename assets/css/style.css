@@ -374,6 +374,17 @@ h3 {
   height: auto;
 }
 
+/* Photo with a caption right below it, centred under the photo */
+.photo-figure { margin: 0; }
+
+.photo-caption {
+  margin: 0.7em 0 0;              /* half a blank line between the photo and the caption */
+  font-size: 10.6667px;           /* 8pt */
+  font-style: italic;
+  line-height: 1.4;
+  text-align: center;
+}
+
 .divider-section { padding: 0; }
 
 .divider {
